@@ -21,6 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let notifications = NotificationBridge()
     private var windowController: ChatWindowController?
     private var activity: NSObjectProtocol?
+    private var wakeObservers: [NSObjectProtocol] = []
+    private var lastWakeReload: Date?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.build()
@@ -39,6 +41,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             options: [.userInitiatedAllowingIdleSystemSleep],
             reason: "Google Chat keeps receiving messages in the background"
         )
+
+        // A display wake posts its own notification, so observe both names.
+        let center = NSWorkspace.shared.notificationCenter
+
+        for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification] {
+            let observer = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.reloadAfterWake()
+                }
+            }
+
+            wakeObservers.append(observer)
+        }
+
+        // Start the debounce window now, so a wake right after launch cannot race the initial
+        // page load.
+        lastWakeReload = Date()
+    }
+
+    deinit {
+        for observer in wakeObservers {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -48,6 +73,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showMainWindow()
         return true
+    }
+
+    /// The page sometimes stays white after the Mac wakes from sleep, and only a reload recovers it.
+    private func reloadAfterWake() {
+        let now = Date()
+
+        // One wake can post both notifications, so ignore a second one shortly after.
+        if let lastWakeReload, now.timeIntervalSince(lastWakeReload) < 5 {
+            return
+        }
+
+        lastWakeReload = now
+        Log.debug("Reloading after wake from sleep")
+        windowController?.reloadPage(nil)
     }
 
     private func showMainWindow() {
