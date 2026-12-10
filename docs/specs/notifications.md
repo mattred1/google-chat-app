@@ -1,6 +1,6 @@
 # Notifications
 
-Status: implemented in 1.0.0, verified working on 2026-10-30.
+Status: implemented in 1.0.0, verified working on 2026-10-30. Throttling added in 1.5.0.
 
 ## Behaviour
 

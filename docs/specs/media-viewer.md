@@ -1,6 +1,6 @@
 # Media viewer
 
-Status: implemented, unreleased; manual verification in the running app pending.
+Status: implemented in 1.5.0; manual verification in the running app pending.
 
 ## Problem
 
