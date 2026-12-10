@@ -34,7 +34,9 @@ final class ChatWindowController: NSWindowController, NSWindowDelegate {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.mediaTypesRequiringUserActionForPlayback = []
-        configuration.preferences.isElementFullscreenEnabled = true
+        // Element fullscreen is explicitly off so Chat keeps its in-page media viewer: with it on, the
+        // viewer loses its close button. See docs/specs/media-viewer.md.
+        configuration.preferences.isElementFullscreenEnabled = false
         Self.disableBackgroundSuppression(configuration.preferences)
 
         let contentController = configuration.userContentController
