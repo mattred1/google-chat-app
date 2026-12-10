@@ -29,3 +29,7 @@
 /* Buttons */
 "OK" = "OK";
 "Cancel" = "Annuleer";
+
+/* Notification bodies: the number of messages that arrived after the one the notification shows */
+"+%d new message" = "+%d nieuw bericht";
+"+%d new messages" = "+%d nieuwe berichten";
