@@ -56,7 +56,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$ZIP" \
-            --verify-tag \
-            --title "Google Chat ${{ steps.version.outputs.version }}" \
-            --notes-file "$RUNNER_TEMP/release-notes.md"
+          # A re-run, or a release published by hand, already owns this tag: replace its asset
+          # instead of failing on "release already exists".
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; replacing its asset."
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" \
+              --verify-tag \
+              --title "Google Chat ${{ steps.version.outputs.version }}" \
+              --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi

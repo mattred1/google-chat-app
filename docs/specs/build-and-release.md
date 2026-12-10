@@ -16,11 +16,16 @@ Status: in use since 1.0.0.
 
 1. Bump `CFBundleShortVersionString` (and `CFBundleVersion`) in `Support/Info.plist`, commit, push.
 2. Run `./scripts/release.sh`. It refuses to run with uncommitted changes or an existing tag, then
-   builds, zips with `ditto -c -k --keepParent` (keeps the signature), writes English release notes to
-   `build/release-notes-<version>.md`, creates and pushes the annotated tag `v<version>`, and publishes
-   the GitHub release with `gh` when it is installed and authenticated.
+   creates and pushes the annotated tag `v<version>`.
+3. `.github/workflows/release.yml` runs on the tag. It checks that the tag matches the app version,
+   builds, zips with `ditto -c -k --keepParent` (keeps the signature), and creates the GitHub release
+   with `Google-Chat-<version>.zip`. When the release already exists (a re-run, or a release published
+   by hand) it replaces the asset instead of failing.
 
-Release history: `v1.0.0` (first release), `v1.1.0` (English project, localized app), `v1.1.1` (bundle identifier `nl.baspeters.googlechat`), `v1.2.0` (notifications grouped per conversation).
+GitHub-hosted macOS arm64 runners are in high demand, so a tag run can sit queued and be cancelled
+without starting. No step runs and no release is created, so the run can simply be re-run.
+
+Release history: `v1.0.0` (first release), `v1.1.0` (English project, localized app), `v1.1.1` (bundle identifier `nl.baspeters.googlechat`), `v1.2.0` (notifications grouped per conversation), `v1.5.0` (notification throttling, media viewer close button, reload after wake).
 
 ## Distribution limits
 
